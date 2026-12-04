@@ -1,0 +1,8 @@
+{
+  "name": "Albion Coachways – UK Bus & Coach Hire",
+  "description": "Book private coach hire, minibus rental, airport transfers, corporate transport, and group tours across the United Kingdom and Europe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
