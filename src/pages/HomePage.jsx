@@ -1,27 +1,27 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, CheckCircle2, ChevronDown, MapPin, ShieldCheck, Users } from 'lucide-react';
-import { FLEET_CATEGORIES, GENERATED_IMAGES } from '../content/seedContent.ts';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.tsx';
-import { SafeImage } from '../components/common/SafeImage.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { FLEET_CATEGORIES, GENERATED_IMAGES } from '../content/seedContent.js';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.jsx';
+import { SafeImage } from '../components/common/SafeImage.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function HomePage() {
   const navigate = useNavigate();
   const { services, destinations, faqs, siteContent } = usePlatformCatalog();
 
   const [pickupLocation, setPickupLocation] = useState('');
-  const [pickupCoords, setPickupCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [pickupCoords, setPickupCoords] = useState(null);
   const [destination, setDestination] = useState('');
-  const [destinationCoords, setDestinationCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [destinationCoords, setDestinationCoords] = useState(null);
   const [pickupDate, setPickupDate] = useState('');
   const [returnDate, setReturnDate] = useState('');
   const [passengerCount, setPassengerCount] = useState('24');
   const [vehicleType, setVehicleType] = useState(FLEET_CATEGORIES[2].id);
-  const [openFaqId, setOpenFaqId] = useState<number | null>(faqs[0]?.id ?? null);
+  const [openFaqId, setOpenFaqId] = useState(faqs[0]?.id ?? null);
 
-  const handleQuickSearch = (e: FormEvent) => {
+  const handleQuickSearch = (e) => {
     e.preventDefault();
     navigate('/book', {
       state: {
@@ -491,7 +491,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Customer Testimonials & Proof Notice (Explicitly Transparent Placeholder Architecture) */}
+      {/* Customer Testimonials & Proof Notice */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">

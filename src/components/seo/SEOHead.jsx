@@ -1,15 +1,7 @@
 import { useEffect } from 'react';
 
-interface SEOHeadProps {
-  title: string;
-  description: string;
-  canonicalPath?: string;
-  noIndex?: boolean;
-  structuredData?: Array<Record<string, unknown>>;
-}
-
-function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+function upsertMeta(attr, key, content) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, key);
@@ -24,7 +16,7 @@ export function SEOHead({
   canonicalPath,
   noIndex = false,
   structuredData = [],
-}: SEOHeadProps) {
+}) {
   useEffect(() => {
     document.title = title;
     upsertMeta('name', 'description', description);
@@ -39,7 +31,7 @@ export function SEOHead({
     const canonicalUrl = `${origin}${resolvedPath === '/' ? '' : resolvedPath}`;
     upsertMeta('property', 'og:url', canonicalUrl);
 
-    let canonicalEl = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    let canonicalEl = document.head.querySelector('link[rel="canonical"]');
     if (!canonicalEl) {
       canonicalEl = document.createElement('link');
       canonicalEl.setAttribute('rel', 'canonical');

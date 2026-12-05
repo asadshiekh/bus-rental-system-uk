@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SafeImage } from '../components/common/SafeImage.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SafeImage } from '../components/common/SafeImage.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function ServicesIndexPage() {
   const { services } = usePlatformCatalog();

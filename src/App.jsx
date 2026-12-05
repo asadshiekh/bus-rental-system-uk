@@ -1,18 +1,18 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { PlatformProvider } from './context/PlatformContext.tsx';
-import { SiteLayout } from './components/layout/SiteLayout.tsx';
-import { HomePage } from './pages/HomePage.tsx';
-import { BookingPage } from './pages/BookingPage.tsx';
-import { ServicesIndexPage } from './pages/ServicesIndexPage.tsx';
-import { ServiceDetailPage } from './pages/ServiceDetailPage.tsx';
-import { DestinationsIndexPage } from './pages/DestinationsIndexPage.tsx';
-import { DestinationDetailPage } from './pages/DestinationDetailPage.tsx';
-import { AboutPage } from './pages/AboutPage.tsx';
-import { ContactPage } from './pages/ContactPage.tsx';
-import { FaqPage } from './pages/FaqPage.tsx';
-import { AdminPage } from './pages/AdminPage.tsx';
+import { PlatformProvider } from './context/PlatformContext.jsx';
+import { SiteLayout } from './components/layout/SiteLayout.jsx';
+import { HomePage } from './pages/HomePage.jsx';
+import { BookingPage } from './pages/BookingPage.jsx';
+import { ServicesIndexPage } from './pages/ServicesIndexPage.jsx';
+import { ServiceDetailPage } from './pages/ServiceDetailPage.jsx';
+import { DestinationsIndexPage } from './pages/DestinationsIndexPage.jsx';
+import { DestinationDetailPage } from './pages/DestinationDetailPage.jsx';
+import { AboutPage } from './pages/AboutPage.jsx';
+import { ContactPage } from './pages/ContactPage.jsx';
+import { FaqPage } from './pages/FaqPage.jsx';
+import { AdminPage } from './pages/AdminPage.jsx';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -29,7 +29,7 @@ function ScrollToTop() {
   return null;
 }
 
-function MapsShell({ apiKey, children }: { apiKey: string; children: ReactNode }) {
+function MapsShell({ apiKey, children }) {
   if (!apiKey) {
     return <>{children}</>;
   }

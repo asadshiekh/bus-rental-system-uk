@@ -1,40 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Info, Search, ShieldCheck } from 'lucide-react';
-import { FLEET_CATEGORIES } from '../content/seedContent.ts';
-import { lookupBookingGui, submitBookingGui } from '../lib/clientStore.ts';
-import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.tsx';
-import { RoutePreviewMap, type RouteMetrics } from '../components/maps/RoutePreviewMap.tsx';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
-import type { BookingStatus, JourneyType } from '../types/platform.ts';
-
-interface BookingPrefillState {
-  prefill?: {
-    pickupLocation?: string;
-    pickupCoords?: { lat: number; lng: number } | null;
-    destination?: string;
-    destinationCoords?: { lat: number; lng: number } | null;
-    pickupDate?: string;
-    returnDate?: string;
-    passengerCount?: number;
-    vehicleType?: string;
-    journeyType?: JourneyType;
-    specialRequirements?: string;
-  };
-}
-
-interface BookingSuccessResponse {
-  referenceCode: string;
-  status: BookingStatus;
-  pickupLocation: string;
-  destination: string;
-  pickupDate: string;
-  pickupTime: string;
-  passengerCount: number;
-  vehicleType: string;
-  journeyType: JourneyType;
-}
+import { FLEET_CATEGORIES } from '../content/seedContent.js';
+import { lookupBookingGui, submitBookingGui } from '../lib/clientStore.js';
+import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.jsx';
+import { RoutePreviewMap } from '../components/maps/RoutePreviewMap.jsx';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 const COUNTRY_CODES = [
   { code: '+44', label: 'UK (+44)' },
@@ -55,12 +27,12 @@ const LUGGAGE_OPTIONS = [
   'Oversized / specialist gear (golf bags, instruments, wheelchairs, AV cases)',
 ];
 
-export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
+export function BookingPage({ mapsEnabled }) {
   const location = useLocation();
-  const prefill = (location.state as BookingPrefillState | null)?.prefill;
+  const prefill = location.state?.prefill;
 
   const todayIso = new Date().toISOString().split('T')[0];
-  const formLoadedAtRef = useRef<number>(Date.now());
+  const formLoadedAtRef = useRef(Date.now());
 
   const [challengeNums] = useState(() => {
     const a = 3 + Math.floor(Math.random() * 6);
@@ -73,13 +45,9 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
   const [phoneCountryCode, setPhoneCountryCode] = useState('+44');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [pickupLocation, setPickupLocation] = useState(prefill?.pickupLocation || '');
-  const [pickupCoords, setPickupCoords] = useState<{ lat: number; lng: number } | null>(
-    prefill?.pickupCoords ?? null,
-  );
+  const [pickupCoords, setPickupCoords] = useState(prefill?.pickupCoords ?? null);
   const [destination, setDestination] = useState(prefill?.destination || '');
-  const [destinationCoords, setDestinationCoords] = useState<{ lat: number; lng: number } | null>(
-    prefill?.destinationCoords ?? null,
-  );
+  const [destinationCoords, setDestinationCoords] = useState(prefill?.destinationCoords ?? null);
   const [pickupDate, setPickupDate] = useState(prefill?.pickupDate || '');
   const [pickupTime, setPickupTime] = useState('09:00');
   const [returnDate, setReturnDate] = useState(prefill?.returnDate || '');
@@ -88,37 +56,27 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
   const [vehicleType, setVehicleType] = useState(
     prefill?.vehicleType || FLEET_CATEGORIES[2].id,
   );
-  const [journeyType, setJourneyType] = useState<JourneyType>(
+  const [journeyType, setJourneyType] = useState(
     prefill?.journeyType || (prefill?.returnDate ? 'return' : 'one-way'),
   );
   const [additionalStops, setAdditionalStops] = useState('');
   const [luggageRequirements, setLuggageRequirements] = useState(LUGGAGE_OPTIONS[1]);
   const [specialRequirements, setSpecialRequirements] = useState(prefill?.specialRequirements || '');
   const [additionalNotes, setAdditionalNotes] = useState('');
-  const [websiteUrl, setWebsiteUrl] = useState(''); // Honeypot
+  const [websiteUrl, setWebsiteUrl] = useState('');
   const [challengeAnswer, setChallengeAnswer] = useState('');
 
-  const [routeMetrics, setRouteMetrics] = useState<RouteMetrics | null>(null);
+  const [routeMetrics, setRouteMetrics] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [successResult, setSuccessResult] = useState<BookingSuccessResponse | null>(null);
+  const [submitError, setSubmitError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [successResult, setSuccessResult] = useState(null);
 
   const [lookupRef, setLookupRef] = useState('');
   const [lookupEmail, setLookupEmail] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupError, setLookupError] = useState<string | null>(null);
-  const [lookupResult, setLookupResult] = useState<{
-    referenceCode: string;
-    status: BookingStatus;
-    pickupLocation: string;
-    destination: string;
-    pickupDate: string;
-    pickupTime: string;
-    vehicleType: string;
-    passengerCount: number;
-    createdAt: string;
-  } | null>(null);
+  const [lookupError, setLookupError] = useState(null);
+  const [lookupResult, setLookupResult] = useState(null);
 
   const intermediateList = useMemo(
     () =>
@@ -136,7 +94,7 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
     }
   }, [journeyType]);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (submitting) return;
     setSubmitError(null);
@@ -200,7 +158,7 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLookup = (e: FormEvent) => {
+  const handleLookup = (e) => {
     e.preventDefault();
     setLookupError(null);
     setLookupResult(null);
@@ -425,13 +383,11 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
                     Journey Type <span className="text-blue-700">*</span>
                   </span>
                   <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-lg">
-                    {(
-                      [
-                        { id: 'one-way', label: 'One-way' },
-                        { id: 'return', label: 'Return' },
-                        { id: 'multi-stop', label: 'Multi-stop' },
-                      ] as const
-                    ).map((opt) => (
+                    {[
+                      { id: 'one-way', label: 'One-way' },
+                      { id: 'return', label: 'Return' },
+                      { id: 'multi-stop', label: 'Multi-stop' },
+                    ].map((opt) => (
                       <button
                         key={opt.id}
                         type="button"

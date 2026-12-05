@@ -1,23 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { MapPin } from 'lucide-react';
-import { useAutocompleteSuggestions } from '../../hooks/useAutocompleteSuggestions.ts';
+import { useAutocompleteSuggestions } from '../../hooks/useAutocompleteSuggestions.js';
 
-export interface SelectedLocationValue {
-  label: string;
-  coordinates?: { lat: number; lng: number } | null;
-}
-
-interface LocationAutocompleteInputProps {
-  label: string;
-  value: string;
-  placeholder: string;
-  required?: boolean;
-  errorText?: string;
-  onChange: (value: string, coordinates?: { lat: number; lng: number } | null) => void;
-}
-
-const UK_AUTOCOMPLETE_OPTIONS: Partial<google.maps.places.AutocompleteRequest> = {
+const UK_AUTOCOMPLETE_OPTIONS = {
   includedRegionCodes: ['gb', 'ie', 'fr', 'be', 'nl'],
   language: 'en-GB',
   region: 'gb',
@@ -30,10 +16,10 @@ export function LocationAutocompleteInput({
   required,
   errorText,
   onChange,
-}: LocationAutocompleteInputProps) {
+}) {
   const inputId = useId();
   const placesLib = useMapsLibrary('places');
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef(null);
   const [queryText, setQueryText] = useState(value);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hasPicked, setHasPicked] = useState(false);
@@ -48,8 +34,8 @@ export function LocationAutocompleteInput({
   );
 
   useEffect(() => {
-    const handleOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+    const handleOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
         setDropdownOpen(false);
       }
     };
@@ -58,7 +44,7 @@ export function LocationAutocompleteInput({
   }, []);
 
   const handleSelectSuggestion = useCallback(
-    async (suggestion: google.maps.places.AutocompleteSuggestion) => {
+    async (suggestion) => {
       if (!placesLib || !suggestion.placePrediction) return;
       const fallbackText = suggestion.placePrediction.text.text;
       setHasPicked(true);
@@ -75,7 +61,7 @@ export function LocationAutocompleteInput({
         setQueryText(labelText);
         onChange(labelText, coords);
         resetSession();
-      } catch (err: unknown) {
+      } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('429')) {
           window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));

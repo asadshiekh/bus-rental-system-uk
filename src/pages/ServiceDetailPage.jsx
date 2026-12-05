@@ -1,12 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SafeImage } from '../components/common/SafeImage.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SafeImage } from '../components/common/SafeImage.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function ServiceDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams();
   const { services, destinations } = usePlatformCatalog();
   const service = services.find((s) => s.slug === slug);
 
@@ -32,9 +32,9 @@ export function ServiceDetailPage() {
     );
   }
 
-  const relatedServices = services.filter(
-    (s) => s.slug !== service.slug && (service.relatedSlugs.includes(s.slug) || true),
-  ).slice(0, 3);
+  const relatedServices = services
+    .filter((s) => s.slug !== service.slug && (service.relatedSlugs.includes(s.slug) || true))
+    .slice(0, 3);
 
   const origin = window.location.origin;
   const serviceSchema = {

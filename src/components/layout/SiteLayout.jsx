@@ -1,13 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { usePlatformCatalog } from '../../context/PlatformContext.tsx';
+import { usePlatformCatalog } from '../../context/PlatformContext.jsx';
 
-export function SiteLayout({ children }: { children: ReactNode }) {
+export function SiteLayout({ children }) {
   const { services, destinations, siteContent } = usePlatformCatalog();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  const navLinkClass = ({ isActive }) =>
     `text-sm font-medium whitespace-nowrap shrink-0 transition-colors underline-offset-8 ${
       isActive ? 'text-blue-700 underline' : 'text-slate-600 hover:text-slate-900 hover:underline'
     }`;

@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview --port=3000 --host=0.0.0.0",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "node -e \"import('fs').then(async fs => { const { transformSync } = await import('esbuild'); const files = ['vite.config.js']; const walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = d + '/' + f.name; if (f.isDirectory()) walk(p); else if (/\\\\.(js|jsx)$/.test(f.name)) files.push(p); } }; walk('src'); for (const file of files) { transformSync(fs.readFileSync(file, 'utf8'), { loader: file.endsWith('.jsx') ? 'jsx' : 'js', jsx: 'automatic' }); } console.log('Validated ' + files.length + ' JS/JSX files'); })\""
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

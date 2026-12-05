@@ -24,7 +24,7 @@ bun install
 # Start Vite dev server on port 3000
 bun run dev
 
-# Type-check with TypeScript
+# Validate React JS/JSX syntax
 bun run lint
 
 # Build production static bundle into ./dist

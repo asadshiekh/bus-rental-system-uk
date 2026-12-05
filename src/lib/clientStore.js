@@ -4,18 +4,7 @@ import {
   INITIAL_FAQS,
   INITIAL_SERVICES,
   INITIAL_SITE_CONTENT,
-} from '../content/seedContent.ts';
-import type {
-  BookingRecord,
-  BookingStatus,
-  DestinationPageData,
-  EnquiryRecord,
-  EnquiryStatus,
-  FaqRecord,
-  JourneyType,
-  ServicePageData,
-  SiteContentRecord,
-} from '../types/platform.ts';
+} from '../content/seedContent.js';
 
 const STORAGE_KEYS = {
   bookings: 'albion_gui_bookings_v1',
@@ -24,9 +13,9 @@ const STORAGE_KEYS = {
   destinations: 'albion_gui_destinations_v1',
   faqs: 'albion_gui_faqs_v1',
   content: 'albion_gui_content_v1',
-} as const;
+};
 
-export const BOOKING_STATUS_OPTIONS: BookingStatus[] = [
+export const BOOKING_STATUS_OPTIONS = [
   'Pending',
   'Under Review',
   'Quotation Sent',
@@ -35,7 +24,7 @@ export const BOOKING_STATUS_OPTIONS: BookingStatus[] = [
   'Completed',
 ];
 
-const JOURNEY_TYPES = ['one-way', 'return', 'multi-stop'] as const;
+const JOURNEY_TYPES = ['one-way', 'return', 'multi-stop'];
 
 export const bookingFormSchema = z
   .object({
@@ -119,17 +108,17 @@ export const contactFormSchema = z.object({
   challengeExpected: z.coerce.number().int(),
 });
 
-function readStorage<T>(key: string, fallback: T): T {
+function readStorage(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return JSON.parse(raw);
   } catch {
     return fallback;
   }
 }
 
-function writeStorage<T>(key: string, value: T): void {
+function writeStorage(key, value) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -137,7 +126,7 @@ function writeStorage<T>(key: string, value: T): void {
   }
 }
 
-function generateReference(prefix: string): string {
+function generateReference(prefix) {
   const year = new Date().getFullYear();
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let suffix = '';
@@ -147,45 +136,38 @@ function generateReference(prefix: string): string {
   return `${prefix}-${year}-${suffix}`;
 }
 
-export function getServicesCatalog(includeInactive = false): ServicePageData[] {
-  const list = readStorage<ServicePageData[]>(STORAGE_KEYS.services, INITIAL_SERVICES);
+export function getServicesCatalog(includeInactive = false) {
+  const list = readStorage(STORAGE_KEYS.services, INITIAL_SERVICES);
   return includeInactive ? list : list.filter((s) => s.active);
 }
 
-export function saveServiceItem(slug: string, patch: Partial<ServicePageData>): ServicePageData[] {
+export function saveServiceItem(slug, patch) {
   const current = getServicesCatalog(true);
   const next = current.map((item) => (item.slug === slug ? { ...item, ...patch } : item));
   writeStorage(STORAGE_KEYS.services, next);
   return next;
 }
 
-export function getDestinationsCatalog(includeInactive = false): DestinationPageData[] {
-  const list = readStorage<DestinationPageData[]>(STORAGE_KEYS.destinations, INITIAL_DESTINATIONS);
+export function getDestinationsCatalog(includeInactive = false) {
+  const list = readStorage(STORAGE_KEYS.destinations, INITIAL_DESTINATIONS);
   return includeInactive ? list : list.filter((d) => d.active);
 }
 
-export function saveDestinationItem(
-  slug: string,
-  patch: Partial<DestinationPageData>,
-): DestinationPageData[] {
+export function saveDestinationItem(slug, patch) {
   const current = getDestinationsCatalog(true);
   const next = current.map((item) => (item.slug === slug ? { ...item, ...patch } : item));
   writeStorage(STORAGE_KEYS.destinations, next);
   return next;
 }
 
-export function getFaqsCatalog(): FaqRecord[] {
-  return readStorage<FaqRecord[]>(STORAGE_KEYS.faqs, INITIAL_FAQS);
+export function getFaqsCatalog() {
+  return readStorage(STORAGE_KEYS.faqs, INITIAL_FAQS);
 }
 
-export function addFaqItem(input: {
-  category: string;
-  question: string;
-  answer: string;
-}): FaqRecord[] {
+export function addFaqItem(input) {
   const current = getFaqsCatalog();
   const nextId = current.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-  const next: FaqRecord[] = [
+  const next = [
     ...current,
     {
       id: nextId,
@@ -199,17 +181,17 @@ export function addFaqItem(input: {
   return next;
 }
 
-export function deleteFaqItem(id: number): FaqRecord[] {
+export function deleteFaqItem(id) {
   const next = getFaqsCatalog().filter((f) => f.id !== id);
   writeStorage(STORAGE_KEYS.faqs, next);
   return next;
 }
 
-export function getSiteContentCatalog(): SiteContentRecord[] {
-  return readStorage<SiteContentRecord[]>(STORAGE_KEYS.content, INITIAL_SITE_CONTENT);
+export function getSiteContentCatalog() {
+  return readStorage(STORAGE_KEYS.content, INITIAL_SITE_CONTENT);
 }
 
-export function updateSiteContentItem(key: string, value: string): SiteContentRecord[] {
+export function updateSiteContentItem(key, value) {
   const now = new Date().toISOString();
   const next = getSiteContentCatalog().map((item) =>
     item.key === key ? { ...item, value: value.trim(), updatedAt: now } : item,
@@ -218,8 +200,8 @@ export function updateSiteContentItem(key: string, value: string): SiteContentRe
   return next;
 }
 
-export function getBookingsList(filters?: { status?: string; search?: string }): BookingRecord[] {
-  const all = readStorage<BookingRecord[]>(STORAGE_KEYS.bookings, []);
+export function getBookingsList(filters) {
+  const all = readStorage(STORAGE_KEYS.bookings, []);
   const status = filters?.status || 'All';
   const search = (filters?.search || '').trim().toLowerCase();
 
@@ -236,15 +218,13 @@ export function getBookingsList(filters?: { status?: string; search?: string }):
   });
 }
 
-export function submitBookingGui(rawPayload: unknown):
-  | { ok: true; booking: BookingRecord }
-  | { ok: false; error: string; fieldErrors?: Record<string, string[]> } {
+export function submitBookingGui(rawPayload) {
   const parsed = bookingFormSchema.safeParse(rawPayload);
   if (!parsed.success) {
     return {
       ok: false,
       error: parsed.error.issues[0]?.message || 'Invalid booking details provided.',
-      fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+      fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
 
@@ -285,7 +265,7 @@ export function submitBookingGui(rawPayload: unknown):
   const now = new Date().toISOString();
   const nextId = existing.reduce((max, b) => Math.max(max, b.id), 0) + 1;
 
-  const newBooking: BookingRecord = {
+  const newBooking = {
     id: nextId,
     referenceCode: generateReference('ACW'),
     fullName: data.fullName.trim(),
@@ -300,7 +280,7 @@ export function submitBookingGui(rawPayload: unknown):
     returnTime: data.returnTime || null,
     passengerCount: data.passengerCount,
     vehicleType: data.vehicleType,
-    journeyType: data.journeyType as JourneyType,
+    journeyType: data.journeyType,
     additionalStops: data.additionalStops?.trim() || null,
     luggageRequirements: data.luggageRequirements,
     specialRequirements: data.specialRequirements?.trim() || null,
@@ -317,7 +297,7 @@ export function submitBookingGui(rawPayload: unknown):
   return { ok: true, booking: newBooking };
 }
 
-export function lookupBookingGui(referenceCode: string, email: string): BookingRecord | null {
+export function lookupBookingGui(referenceCode, email) {
   const ref = referenceCode.trim().toUpperCase();
   const normalizedEmail = email.trim().toLowerCase();
   if (ref.length < 6 || !normalizedEmail.includes('@')) return null;
@@ -329,11 +309,7 @@ export function lookupBookingGui(referenceCode: string, email: string): BookingR
   );
 }
 
-export function updateBookingGui(
-  id: number,
-  status: BookingStatus,
-  adminNotes?: string,
-): BookingRecord[] {
+export function updateBookingGui(id, status, adminNotes) {
   const now = new Date().toISOString();
   const next = getBookingsList().map((b) =>
     b.id === id
@@ -349,13 +325,11 @@ export function updateBookingGui(
   return next;
 }
 
-export function getEnquiriesList(): EnquiryRecord[] {
-  return readStorage<EnquiryRecord[]>(STORAGE_KEYS.enquiries, []);
+export function getEnquiriesList() {
+  return readStorage(STORAGE_KEYS.enquiries, []);
 }
 
-export function submitContactGui(rawPayload: unknown):
-  | { ok: true; enquiry: EnquiryRecord }
-  | { ok: false; error: string } {
+export function submitContactGui(rawPayload) {
   const parsed = contactFormSchema.safeParse(rawPayload);
   if (!parsed.success) {
     return {
@@ -379,7 +353,7 @@ export function submitContactGui(rawPayload: unknown):
 
   const existing = getEnquiriesList();
   const nextId = existing.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-  const enquiry: EnquiryRecord = {
+  const enquiry = {
     id: nextId,
     referenceCode: generateReference('ENQ'),
     fullName: data.fullName.trim(),
@@ -394,7 +368,7 @@ export function submitContactGui(rawPayload: unknown):
   return { ok: true, enquiry };
 }
 
-export function updateEnquiryStatusGui(id: number, status: EnquiryStatus): EnquiryRecord[] {
+export function updateEnquiryStatusGui(id, status) {
   const next = getEnquiriesList().map((e) => (e.id === id ? { ...e, status } : e));
   writeStorage(STORAGE_KEYS.enquiries, next);
   return next;

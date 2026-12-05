@@ -7,38 +7,18 @@ import {
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 
-export interface RouteMetrics {
-  distanceKm: number;
-  durationMin: number;
-}
-
-interface RouteOverlayProps {
-  origin: string | google.maps.LatLngLiteral;
-  destination: string | google.maps.LatLngLiteral;
-  intermediates?: string[];
-  onMetrics?: (metrics: RouteMetrics | null) => void;
-}
-
-function serializeEndpoint(v: string | google.maps.LatLngLiteral): string {
+function serializeEndpoint(v) {
   if (typeof v === 'string') return v.trim();
   return `${v.lat},${v.lng}`;
 }
 
-function RouteOverlay({
-  origin,
-  destination,
-  intermediates,
-  onMetrics,
-}: RouteOverlayProps) {
+function RouteOverlay({ origin, destination, intermediates, onMetrics }) {
   const map = useMap();
   const routesLib = useMapsLibrary('routes');
 
-  const polylinesRef = useRef<google.maps.Polyline[]>([]);
-  const lastFetchedKeyRef = useRef<string | null>(null);
-  const inFlightRef = useRef<{
-    key: string;
-    promise: ReturnType<typeof google.maps.routes.Route.computeRoutes>;
-  } | null>(null);
+  const polylinesRef = useRef([]);
+  const lastFetchedKeyRef = useRef(null);
+  const inFlightRef = useRef(null);
   const originRef = useRef(origin);
   const destinationRef = useRef(destination);
   const intermediatesRef = useRef(intermediates);
@@ -51,7 +31,7 @@ function RouteOverlay({
     onMetricsRef.current = onMetrics;
   });
 
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState(null);
 
   const originKey = serializeEndpoint(origin);
   const destKey = serializeEndpoint(destination);
@@ -79,7 +59,7 @@ function RouteOverlay({
     }
 
     let cancelled = false;
-    let activePromise: ReturnType<typeof google.maps.routes.Route.computeRoutes>;
+    let activePromise;
 
     if (inFlightRef.current?.key === requestKey) {
       activePromise = inFlightRef.current.promise;
@@ -92,7 +72,7 @@ function RouteOverlay({
         .map((s) => s.trim())
         .filter((s) => s.length >= 3);
 
-      const request: google.maps.routes.ComputeRoutesRequest = {
+      const request = {
         origin: originRef.current,
         destination: destinationRef.current,
         ...(waypointList.length > 0
@@ -122,7 +102,7 @@ function RouteOverlay({
 
         const primaryRoute = routes[0];
         const newPolylines = primaryRoute.createPolylines();
-        newPolylines.forEach((polyline: google.maps.Polyline) => {
+        newPolylines.forEach((polyline) => {
           polyline.setOptions({
             strokeColor: '#1d4ed8',
             strokeWeight: 5,
@@ -141,7 +121,7 @@ function RouteOverlay({
         setStatusMessage(null);
         onMetricsRef.current?.({ distanceKm, durationMin });
       })
-      .catch((err: unknown) => {
+      .catch((err) => {
         if (cancelled) return;
         if (inFlightRef.current?.key === requestKey) inFlightRef.current = null;
         lastFetchedKeyRef.current = requestKey;
@@ -174,18 +154,6 @@ function RouteOverlay({
   );
 }
 
-interface RoutePreviewMapProps {
-  pickupLabel: string;
-  destinationLabel: string;
-  pickupCoords?: { lat: number; lng: number } | null;
-  destinationCoords?: { lat: number; lng: number } | null;
-  intermediates?: string[];
-  defaultCenter?: { lat: number; lng: number };
-  defaultZoom?: number;
-  heightClassName?: string;
-  onRouteMetrics?: (metrics: RouteMetrics | null) => void;
-}
-
 export function RoutePreviewMap({
   pickupLabel,
   destinationLabel,
@@ -196,7 +164,7 @@ export function RoutePreviewMap({
   defaultZoom = 6,
   heightClassName = 'h-72',
   onRouteMetrics,
-}: RoutePreviewMapProps) {
+}) {
   const origin = pickupCoords ?? pickupLabel;
   const destination = destinationCoords ?? destinationLabel;
 

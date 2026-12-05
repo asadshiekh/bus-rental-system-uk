@@ -1,11 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export interface BreadcrumbItem {
-  label: string;
-  to?: string;
-}
-
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumbs({ items }) {
   return (
     <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-4">
       <ol className="flex flex-wrap items-center gap-2">

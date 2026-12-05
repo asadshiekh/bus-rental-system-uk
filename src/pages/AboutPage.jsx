@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Globe2, ShieldCheck } from 'lucide-react';
-import { GENERATED_IMAGES } from '../content/seedContent.ts';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SafeImage } from '../components/common/SafeImage.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { GENERATED_IMAGES } from '../content/seedContent.js';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SafeImage } from '../components/common/SafeImage.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function AboutPage() {
   const { siteContent } = usePlatformCatalog();

@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { Bus } from 'lucide-react';
 
-interface SafeImageProps {
-  src: string | null | undefined;
-  alt: string;
-  className?: string;
-  fallbackLabel?: string;
-}
-
-export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImageProps) {
+export function SafeImage({ src, alt, className = '', fallbackLabel }) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {

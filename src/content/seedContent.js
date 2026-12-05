@@ -1,11 +1,3 @@
-import type {
-  DestinationPageData,
-  FaqRecord,
-  FleetCategory,
-  ServicePageData,
-  SiteContentRecord,
-} from '../types/platform.ts';
-
 export const GENERATED_IMAGES = {
   heroCoach: '/src/assets/images/hero_uk_coach_1796427108700.jpg',
   executiveCoach: '/src/assets/images/fleet_executive_coach_1796427109229.jpg',
@@ -13,9 +5,9 @@ export const GENERATED_IMAGES = {
   londonWestminster: '/src/assets/images/dest_london_westminster_1796427109608.jpg',
   edinburghOldTown: '/src/assets/images/dest_edinburgh_oldtown_1796427109645.jpg',
   airportCorporate: '/src/assets/images/service_airport_corporate_1796427109762.jpg',
-} as const;
+};
 
-export const FLEET_CATEGORIES: FleetCategory[] = [
+export const FLEET_CATEGORIES = [
   {
     id: 'Executive Minibus (8–16 Seats)',
     name: 'Executive Minibus',
@@ -68,7 +60,7 @@ export const FLEET_CATEGORIES: FleetCategory[] = [
   },
 ];
 
-export const INITIAL_SERVICES: ServicePageData[] = [
+export const INITIAL_SERVICES = [
   {
     slug: 'coach-hire',
     title: 'Coach Hire',
@@ -451,7 +443,7 @@ export const INITIAL_SERVICES: ServicePageData[] = [
   },
 ];
 
-export const INITIAL_DESTINATIONS: DestinationPageData[] = [
+export const INITIAL_DESTINATIONS = [
   {
     slug: 'london',
     name: 'London',
@@ -1047,7 +1039,7 @@ export const INITIAL_DESTINATIONS: DestinationPageData[] = [
   },
 ];
 
-export const INITIAL_FAQS: FaqRecord[] = [
+export const INITIAL_FAQS = [
   {
     id: 1,
     category: 'Bus Hire',
@@ -1122,7 +1114,7 @@ export const INITIAL_FAQS: FaqRecord[] = [
   },
 ];
 
-export const INITIAL_SITE_CONTENT: SiteContentRecord[] = [
+export const INITIAL_SITE_CONTENT = [
   {
     key: 'hero_headline',
     label: 'Homepage Hero Headline',

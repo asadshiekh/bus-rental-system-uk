@@ -1,13 +1,13 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { CheckCircle2, Clock, Mail, Phone } from 'lucide-react';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { submitContactGui } from '../lib/clientStore.ts';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { submitContactGui } from '../lib/clientStore.js';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function ContactPage() {
   const { siteContent } = usePlatformCatalog();
-  const formLoadedAtRef = useRef<number>(Date.now());
+  const formLoadedAtRef = useRef(Date.now());
   const [challengeNums] = useState(() => {
     const a = 2 + Math.floor(Math.random() * 5);
     const b = 3 + Math.floor(Math.random() * 6);
@@ -23,10 +23,10 @@ export function ContactPage() {
   const [challengeAnswer, setChallengeAnswer] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sentRef, setSentRef] = useState<string | null>(null);
+  const [error, setError] = useState(null);
+  const [sentRef, setSentRef] = useState(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (submitting) return;
     setError(null);

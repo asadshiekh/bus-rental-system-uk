@@ -7,14 +7,7 @@ import {
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps';
 
-interface DestinationMapProps {
-  name: string;
-  region: string;
-  lat: number;
-  lng: number;
-}
-
-export function DestinationMap({ name, region, lat, lng }: DestinationMapProps) {
+export function DestinationMap({ name, region, lat, lng }) {
   const [markerRef, marker] = useAdvancedMarkerRef();
   const [infoOpen, setInfoOpen] = useState(false);
 

@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Search } from 'lucide-react';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function FaqPage() {
   const { faqs } = usePlatformCatalog();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [openId, setOpenId] = useState<number | null>(faqs[0]?.id ?? null);
+  const [openId, setOpenId] = useState(faqs[0]?.id ?? null);
 
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(faqs.map((f) => f.category)))],

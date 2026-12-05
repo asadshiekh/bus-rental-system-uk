@@ -1,15 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 
-export type UseAutocompleteSuggestionsReturn = {
-  suggestions: google.maps.places.AutocompleteSuggestion[];
-  isLoading: boolean;
-  error: Error | null;
-  retry: () => void;
-  resetSession: () => void;
-};
-
-function isQuotaError(err: unknown): boolean {
+function isQuotaError(err) {
   const msg = err instanceof Error ? err.message : String(err);
   return (
     msg.includes('RESOURCE_EXHAUSTED') ||
@@ -19,18 +11,14 @@ function isQuotaError(err: unknown): boolean {
   );
 }
 
-function serializeLatLngVal(
-  pt: google.maps.LatLng | google.maps.LatLngLiteral | null | undefined,
-): string {
+function serializeLatLngVal(pt) {
   if (!pt) return '';
   const lat = typeof pt.lat === 'function' ? pt.lat() : pt.lat;
   const lng = typeof pt.lng === 'function' ? pt.lng() : pt.lng;
   return `${lat},${lng}`;
 }
 
-function serializeAutocompleteOptions(
-  opts: Partial<google.maps.places.AutocompleteRequest>,
-): string {
+function serializeAutocompleteOptions(opts) {
   return [
     opts.language ?? '',
     opts.region ?? '',
@@ -40,23 +28,20 @@ function serializeAutocompleteOptions(
   ].join('|');
 }
 
-export function useAutocompleteSuggestions(
-  inputString: string,
-  requestOptions: Partial<google.maps.places.AutocompleteRequest> = {},
-): UseAutocompleteSuggestionsReturn {
+export function useAutocompleteSuggestions(inputString, requestOptions = {}) {
   const placesLib = useMapsLibrary('places');
 
-  const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
-  const lastFetchedKeyRef = useRef<string | null>(null);
+  const sessionTokenRef = useRef(null);
+  const lastFetchedKeyRef = useRef(null);
   const requestOptionsRef = useRef(requestOptions);
 
   useEffect(() => {
     requestOptionsRef.current = requestOptions;
   });
 
-  const [suggestions, setSuggestions] = useState<google.maps.places.AutocompleteSuggestion[]>([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
 
   const trimmed = inputString.trim();
@@ -88,7 +73,7 @@ export function useAutocompleteSuggestions(
         sessionTokenRef.current = new AutocompleteSessionToken();
       }
 
-      const request: google.maps.places.AutocompleteRequest = {
+      const request = {
         ...requestOptionsRef.current,
         input: trimmed,
         sessionToken: sessionTokenRef.current,
@@ -104,7 +89,7 @@ export function useAutocompleteSuggestions(
           setSuggestions(res.suggestions);
           setIsLoading(false);
         })
-        .catch((err: unknown) => {
+        .catch((err) => {
           if (cancelled) return;
           completed = true;
           setSuggestions([]);

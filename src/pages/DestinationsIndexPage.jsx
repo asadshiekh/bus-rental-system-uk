@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
-import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
-import { SafeImage } from '../components/common/SafeImage.tsx';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
+import { Breadcrumbs } from '../components/common/Breadcrumbs.jsx';
+import { SafeImage } from '../components/common/SafeImage.jsx';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function DestinationsIndexPage() {
   const { destinations } = usePlatformCatalog();
-  const [regionFilter, setRegionFilter] = useState<string>('All');
+  const [regionFilter, setRegionFilter] = useState('All');
 
   const regions = useMemo(() => {
     const unique = Array.from(new Set(destinations.map((d) => d.region)));

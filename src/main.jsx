@@ -1,16 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import App from './App.tsx';
+import App from './App.jsx';
 import './index.css';
 
 // Tier 1 Google Maps Platform quota & auth error monitoring
-(window as Window & { gm_authFailure?: () => void }).gm_authFailure = () => {
+window.gm_authFailure = () => {
   window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
 };
 
 const origError = console.error;
-console.error = (...args: unknown[]) => {
+console.error = (...args) => {
   origError.apply(console, args);
   const msg = args.map((a) => String(a)).join(' ');
   if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
@@ -18,7 +18,7 @@ console.error = (...args: unknown[]) => {
   }
 };
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <App />

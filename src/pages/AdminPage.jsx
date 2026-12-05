@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   FileText,
   Globe,
@@ -11,7 +11,7 @@ import {
   Trash2,
   Truck,
 } from 'lucide-react';
-import { usePlatformCatalog } from '../context/PlatformContext.tsx';
+import { usePlatformCatalog } from '../context/PlatformContext.jsx';
 import {
   addFaqItem,
   BOOKING_STATUS_OPTIONS,
@@ -28,39 +28,10 @@ import {
   updateBookingGui,
   updateEnquiryStatusGui,
   updateSiteContentItem,
-} from '../lib/clientStore.ts';
-import { SEOHead } from '../components/seo/SEOHead.tsx';
-import type {
-  BookingRecord,
-  BookingStatus,
-  DestinationPageData,
-  EnquiryRecord,
-  EnquiryStatus,
-  FaqRecord,
-  ServicePageData,
-  SiteContentRecord,
-} from '../types/platform.ts';
+} from '../lib/clientStore.js';
+import { SEOHead } from '../components/seo/SEOHead.jsx';
 
-type AdminTab =
-  | 'overview'
-  | 'bookings'
-  | 'enquiries'
-  | 'destinations'
-  | 'services'
-  | 'faqs'
-  | 'content';
-
-interface OverviewStats {
-  totalBookings: number;
-  pendingEnquiries: number;
-  confirmedBookings: number;
-  cancelledBookings: number;
-  completedBookings: number;
-  openContactMessages: number;
-  recentBookings: BookingRecord[];
-}
-
-const STATUS_STYLE: Record<BookingStatus, string> = {
+const STATUS_STYLE = {
   Pending: 'bg-amber-50 text-amber-800 border-amber-200',
   'Under Review': 'bg-blue-50 text-blue-800 border-blue-200',
   'Quotation Sent': 'bg-indigo-50 text-indigo-800 border-indigo-200',
@@ -72,25 +43,21 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
 export function AdminPage() {
   const { refreshCatalog } = usePlatformCatalog();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
-  const [overview, setOverview] = useState<OverviewStats>(() => getOverviewStatsGui());
-  const [bookings, setBookings] = useState<BookingRecord[]>(() => getBookingsList());
+  const [activeTab, setActiveTab] = useState('overview');
+  const [overview, setOverview] = useState(() => getOverviewStatsGui());
+  const [bookings, setBookings] = useState(() => getBookingsList());
   const [bookingSearch, setBookingSearch] = useState('');
-  const [bookingStatusFilter, setBookingStatusFilter] = useState<string>('All');
-  const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
-  const [modalStatus, setModalStatus] = useState<BookingStatus>('Pending');
+  const [bookingStatusFilter, setBookingStatusFilter] = useState('All');
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [modalStatus, setModalStatus] = useState('Pending');
   const [modalAdminNotes, setModalAdminNotes] = useState('');
 
-  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>(() => getEnquiriesList());
-  const [destinations, setDestinations] = useState<DestinationPageData[]>(() =>
-    getDestinationsCatalog(true),
-  );
-  const [services, setServices] = useState<ServicePageData[]>(() => getServicesCatalog(true));
-  const [faqs, setFaqs] = useState<FaqRecord[]>(() => getFaqsCatalog());
-  const [siteContent, setSiteContent] = useState<SiteContentRecord[]>(() =>
-    getSiteContentCatalog(),
-  );
-  const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
+  const [enquiries, setEnquiries] = useState(() => getEnquiriesList());
+  const [destinations, setDestinations] = useState(() => getDestinationsCatalog(true));
+  const [services, setServices] = useState(() => getServicesCatalog(true));
+  const [faqs, setFaqs] = useState(() => getFaqsCatalog());
+  const [siteContent, setSiteContent] = useState(() => getSiteContentCatalog());
+  const [feedbackBanner, setFeedbackBanner] = useState(null);
 
   const [newFaqCategory, setNewFaqCategory] = useState('Bus Hire');
   const [newFaqQuestion, setNewFaqQuestion] = useState('');
@@ -112,7 +79,7 @@ export function AdminPage() {
     loadDashboardData();
   }, [loadDashboardData]);
 
-  const handleSaveBookingUpdate = (e: FormEvent) => {
+  const handleSaveBookingUpdate = (e) => {
     e.preventDefault();
     if (!selectedBooking) return;
     updateBookingGui(selectedBooking.id, modalStatus, modalAdminNotes);
@@ -121,13 +88,13 @@ export function AdminPage() {
     loadDashboardData();
   };
 
-  const handleEnquiryStatus = (id: number, status: EnquiryStatus) => {
+  const handleEnquiryStatus = (id, status) => {
     updateEnquiryStatusGui(id, status);
     setFeedbackBanner('Enquiry status updated.');
     loadDashboardData();
   };
 
-  const handleSaveDestination = async (dest: DestinationPageData) => {
+  const handleSaveDestination = async (dest) => {
     saveDestinationItem(dest.slug, {
       name: dest.name,
       region: dest.region,
@@ -142,7 +109,7 @@ export function AdminPage() {
     await refreshCatalog();
   };
 
-  const handleSaveService = async (srv: ServicePageData) => {
+  const handleSaveService = async (srv) => {
     saveServiceItem(srv.slug, {
       title: srv.title,
       shortSummary: srv.shortSummary,
@@ -157,7 +124,7 @@ export function AdminPage() {
     await refreshCatalog();
   };
 
-  const handleCreateFaq = async (e: FormEvent) => {
+  const handleCreateFaq = async (e) => {
     e.preventDefault();
     if (!newFaqQuestion.trim() || !newFaqAnswer.trim()) return;
     addFaqItem({
@@ -172,21 +139,21 @@ export function AdminPage() {
     await refreshCatalog();
   };
 
-  const handleDeleteFaq = async (id: number) => {
+  const handleDeleteFaq = async (id) => {
     deleteFaqItem(id);
     setFeedbackBanner('Deleted FAQ entry.');
     loadDashboardData();
     await refreshCatalog();
   };
 
-  const handleSaveContentBlock = async (key: string, value: string) => {
+  const handleSaveContentBlock = async (key, value) => {
     updateSiteContentItem(key, value);
     setFeedbackBanner(`Updated site content block "${key}".`);
     loadDashboardData();
     await refreshCatalog();
   };
 
-  const navItems: Array<{ id: AdminTab; label: string; icon: typeof LayoutDashboard }> = [
+  const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'bookings', label: 'Booking Requests', icon: FileText },
     { id: 'enquiries', label: 'Customer Enquiries', icon: Mail },
@@ -444,9 +411,7 @@ export function AdminPage() {
                         </span>
                         <select
                           value={enq.status}
-                          onChange={(e) =>
-                            void handleEnquiryStatus(enq.id, e.target.value as EnquiryStatus)
-                          }
+                          onChange={(e) => void handleEnquiryStatus(enq.id, e.target.value)}
                           className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white"
                         >
                           <option value="New">New</option>
@@ -656,7 +621,7 @@ export function AdminPage() {
                 </label>
                 <select
                   value={modalStatus}
-                  onChange={(e) => setModalStatus(e.target.value as BookingStatus)}
+                  onChange={(e) => setModalStatus(e.target.value)}
                   className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
                 >
                   {BOOKING_STATUS_OPTIONS.map((st) => (
@@ -701,13 +666,7 @@ export function AdminPage() {
   );
 }
 
-function DestinationEditorCard({
-  destination,
-  onSave,
-}: {
-  destination: DestinationPageData;
-  onSave: (d: DestinationPageData) => Promise<void>;
-}) {
+function DestinationEditorCard({ destination, onSave }) {
   const [draft, setDraft] = useState(destination);
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
@@ -765,13 +724,7 @@ function DestinationEditorCard({
   );
 }
 
-function ServiceEditorCard({
-  service,
-  onSave,
-}: {
-  service: ServicePageData;
-  onSave: (s: ServicePageData) => Promise<void>;
-}) {
+function ServiceEditorCard({ service, onSave }) {
   const [draft, setDraft] = useState(service);
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
@@ -820,13 +773,7 @@ function ServiceEditorCard({
   );
 }
 
-function ContentBlockRow({
-  item,
-  onSave,
-}: {
-  item: SiteContentRecord;
-  onSave: (key: string, value: string) => Promise<void>;
-}) {
+function ContentBlockRow({ item, onSave }) {
   const [val, setVal] = useState(item.value);
   return (
     <div className="pb-4 border-b border-slate-100 last:border-b-0 space-y-2">
