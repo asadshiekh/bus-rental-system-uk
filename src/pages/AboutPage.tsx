@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Globe2, ShieldCheck } from 'lucide-react';
-import { GENERATED_IMAGES } from '../data/seedContent.ts';
+import { GENERATED_IMAGES } from '../content/seedContent.ts';
 import { usePlatformCatalog } from '../context/PlatformContext.tsx';
 import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
 import { SafeImage } from '../components/common/SafeImage.tsx';

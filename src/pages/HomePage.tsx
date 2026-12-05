@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, CheckCircle2, ChevronDown, MapPin, ShieldCheck, Users } from 'lucide-react';
-import { FLEET_CATEGORIES, GENERATED_IMAGES } from '../data/seedContent.ts';
+import { FLEET_CATEGORIES, GENERATED_IMAGES } from '../content/seedContent.ts';
 import { usePlatformCatalog } from '../context/PlatformContext.tsx';
 import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.tsx';
 import { SafeImage } from '../components/common/SafeImage.tsx';

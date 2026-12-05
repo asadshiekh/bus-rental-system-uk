@@ -4,7 +4,7 @@ import {
   INITIAL_FAQS,
   INITIAL_SERVICES,
   INITIAL_SITE_CONTENT,
-} from '../data/seedContent.ts';
+} from '../content/seedContent.ts';
 import type {
   BookingRecord,
   BookingStatus,

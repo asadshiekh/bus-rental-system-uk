@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Info, Search, ShieldCheck } from 'lucide-react';
-import { FLEET_CATEGORIES } from '../data/seedContent.ts';
+import { FLEET_CATEGORIES } from '../content/seedContent.ts';
 import { lookupBookingGui, submitBookingGui } from '../lib/clientStore.ts';
 import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.tsx';
 import { RoutePreviewMap, type RouteMetrics } from '../components/maps/RoutePreviewMap.tsx';
