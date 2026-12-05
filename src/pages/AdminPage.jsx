@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  BookOpen,
   FileText,
   Globe,
   HelpCircle,
@@ -16,6 +17,7 @@ import {
   addFaqItem,
   BOOKING_STATUS_OPTIONS,
   deleteFaqItem,
+  getArticlesCatalog,
   getBookingsList,
   getDestinationsCatalog,
   getEnquiriesList,
@@ -23,6 +25,7 @@ import {
   getOverviewStatsGui,
   getServicesCatalog,
   getSiteContentCatalog,
+  saveArticleItem,
   saveDestinationItem,
   saveServiceItem,
   updateBookingGui,
@@ -55,6 +58,8 @@ export function AdminPage() {
   const [enquiries, setEnquiries] = useState(() => getEnquiriesList());
   const [destinations, setDestinations] = useState(() => getDestinationsCatalog(true));
   const [services, setServices] = useState(() => getServicesCatalog(true));
+  const [articles, setArticles] = useState(() => getArticlesCatalog(true));
+  const [articleSearch, setArticleSearch] = useState('');
   const [faqs, setFaqs] = useState(() => getFaqsCatalog());
   const [siteContent, setSiteContent] = useState(() => getSiteContentCatalog());
   const [feedbackBanner, setFeedbackBanner] = useState(null);
@@ -71,6 +76,7 @@ export function AdminPage() {
     setEnquiries(getEnquiriesList());
     setDestinations(getDestinationsCatalog(true));
     setServices(getServicesCatalog(true));
+    setArticles(getArticlesCatalog(true));
     setFaqs(getFaqsCatalog());
     setSiteContent(getSiteContentCatalog());
   }, [bookingStatusFilter, bookingSearch]);
@@ -153,10 +159,24 @@ export function AdminPage() {
     await refreshCatalog();
   };
 
+  const handleSaveArticle = async (art) => {
+    saveArticleItem(art.slug, {
+      title: art.title,
+      seoTitle: art.seoTitle,
+      seoDescription: art.seoDescription,
+      excerpt: art.excerpt,
+      published: art.published,
+    });
+    setFeedbackBanner(`Saved SEO settings for "${art.title}".`);
+    loadDashboardData();
+    await refreshCatalog();
+  };
+
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'bookings', label: 'Booking Requests', icon: FileText },
     { id: 'enquiries', label: 'Customer Enquiries', icon: Mail },
+    { id: 'articles', label: `Articles (${articles.length})`, icon: BookOpen },
     { id: 'destinations', label: 'Destinations', icon: Globe },
     { id: 'services', label: 'Services', icon: Truck },
     { id: 'faqs', label: 'FAQs', icon: HelpCircle },
@@ -425,6 +445,41 @@ export function AdminPage() {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {activeTab === 'articles' && (
+            <div className="space-y-4">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs font-medium text-slate-600 tabular-nums">
+                  Managing {articles.length} SEO Articles
+                </p>
+                <div className="relative w-full sm:w-72">
+                  <Search
+                    className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={articleSearch}
+                    onChange={(e) => setArticleSearch(e.target.value)}
+                    placeholder="Filter articles by title or category..."
+                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg"
+                  />
+                </div>
+              </div>
+              {articles
+                .filter((a) => {
+                  const q = articleSearch.trim().toLowerCase();
+                  return (
+                    !q ||
+                    a.title.toLowerCase().includes(q) ||
+                    a.category.toLowerCase().includes(q)
+                  );
+                })
+                .map((art) => (
+                  <ArticleEditorCard key={art.slug} article={art} onSave={handleSaveArticle} />
+                ))}
             </div>
           )}
 
@@ -785,14 +840,59 @@ function ContentBlockRow({ item, onSave }) {
           onChange={(e) => setVal(e.target.value)}
           className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg"
         />
-        <button
-          type="button"
-          onClick={() => void onSave(item.key, val)}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shrink-0"
-        >
-          Update
-        </button>
+      <button
+        type="button"
+        onClick={() => void onSave(item.key, val)}
+        className="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shrink-0"
+      >
+        Update
+      </button>
+    </div>
+  </div>
+  );
+}
+
+function ArticleEditorCard({ article, onSave }) {
+  const [draft, setDraft] = useState(article);
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-blue-700">{draft.category}</p>
+          <h3 className="font-display text-base font-bold text-slate-900">{draft.title}</h3>
+        </div>
+        <label className="flex items-center gap-2 text-xs font-medium text-slate-700 shrink-0">
+          <input
+            type="checkbox"
+            checked={draft.published !== false}
+            onChange={(e) => setDraft({ ...draft, published: e.target.checked })}
+          />
+          Published
+        </label>
       </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input
+          type="text"
+          value={draft.seoTitle}
+          onChange={(e) => setDraft({ ...draft, seoTitle: e.target.value })}
+          aria-label={`${draft.title} SEO title`}
+          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+        />
+        <input
+          type="text"
+          value={draft.seoDescription}
+          onChange={(e) => setDraft({ ...draft, seoDescription: e.target.value })}
+          aria-label={`${draft.title} SEO description`}
+          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => void onSave(draft)}
+        className="px-4 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg"
+      >
+        Save SEO Metadata
+      </button>
     </div>
   );
 }

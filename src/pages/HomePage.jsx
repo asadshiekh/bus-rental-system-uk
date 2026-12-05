@@ -9,7 +9,7 @@ import { SEOHead } from '../components/seo/SEOHead.jsx';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { services, destinations, faqs, siteContent } = usePlatformCatalog();
+  const { services, destinations, articles, faqs, siteContent } = usePlatformCatalog();
 
   const [pickupLocation, setPickupLocation] = useState('');
   const [pickupCoords, setPickupCoords] = useState(null);
@@ -543,6 +543,54 @@ export function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Featured Travel & Coach Planning Guides */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="text-xs font-semibold text-blue-700 tracking-wide mb-2">
+              Planning Knowledge Base
+            </p>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900">
+              UK Coach Hire Guides &amp; Expert Briefings
+            </h2>
+          </div>
+          <Link
+            to="/articles"
+            className="text-sm font-semibold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            Browse all {articles.length} guides
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {articles.slice(0, 3).map((guide) => (
+            <Link
+              key={guide.slug}
+              to={`/articles/${guide.slug}`}
+              className="group bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-6 flex flex-col justify-between transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2.5">
+                  <span className="font-medium text-blue-700">{guide.category}</span>
+                  <span className="tabular-nums">{guide.readTimeMinutes} min read</span>
+                </div>
+                <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
+                  {guide.title}
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-3">
+                  {guide.excerpt}
+                </p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
+                Read full briefing
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 

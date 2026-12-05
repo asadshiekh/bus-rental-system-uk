@@ -24,12 +24,15 @@ export function SiteLayout({ children }) {
             Albion Coachways
           </Link>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
             <NavLink to="/services" className={navLinkClass}>
               Services
             </NavLink>
             <NavLink to="/destinations" className={navLinkClass}>
               Destinations
+            </NavLink>
+            <NavLink to="/articles" className={navLinkClass}>
+              Guides
             </NavLink>
             <NavLink to="/about" className={navLinkClass}>
               About
@@ -66,6 +69,7 @@ export function SiteLayout({ children }) {
             {[
               { to: '/services', label: 'Services' },
               { to: '/destinations', label: 'Destinations' },
+              { to: '/articles', label: 'Guides' },
               { to: '/about', label: 'About' },
               { to: '/faq', label: 'FAQ' },
               { to: '/contact', label: 'Contact' },
@@ -177,6 +181,11 @@ export function SiteLayout({ children }) {
                 <li>
                   <Link to="/book#lookup" className="text-slate-400 hover:text-white transition-colors">
                     Check Quote Status
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/articles" className="text-slate-400 hover:text-white transition-colors">
+                    Travel Guides &amp; Articles (54)
                   </Link>
                 </li>
                 <li>

@@ -5,6 +5,7 @@ import {
   INITIAL_SERVICES,
   INITIAL_SITE_CONTENT,
 } from '../content/seedContent.js';
+import { INITIAL_ARTICLES } from '../content/articlesData.js';
 
 const STORAGE_KEYS = {
   bookings: 'albion_gui_bookings_v1',
@@ -13,6 +14,7 @@ const STORAGE_KEYS = {
   destinations: 'albion_gui_destinations_v1',
   faqs: 'albion_gui_faqs_v1',
   content: 'albion_gui_content_v1',
+  articles: 'albion_gui_articles_v1',
 };
 
 export const BOOKING_STATUS_OPTIONS = [
@@ -157,6 +159,18 @@ export function saveDestinationItem(slug, patch) {
   const current = getDestinationsCatalog(true);
   const next = current.map((item) => (item.slug === slug ? { ...item, ...patch } : item));
   writeStorage(STORAGE_KEYS.destinations, next);
+  return next;
+}
+
+export function getArticlesCatalog(includeUnpublished = false) {
+  const list = readStorage(STORAGE_KEYS.articles, INITIAL_ARTICLES);
+  return includeUnpublished ? list : list.filter((a) => a.published !== false);
+}
+
+export function saveArticleItem(slug, patch) {
+  const current = getArticlesCatalog(true);
+  const next = current.map((item) => (item.slug === slug ? { ...item, ...patch } : item));
+  writeStorage(STORAGE_KEYS.articles, next);
   return next;
 }
 

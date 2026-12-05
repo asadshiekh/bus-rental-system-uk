@@ -13,6 +13,8 @@ import { AboutPage } from './pages/AboutPage.jsx';
 import { ContactPage } from './pages/ContactPage.jsx';
 import { FaqPage } from './pages/FaqPage.jsx';
 import { AdminPage } from './pages/AdminPage.jsx';
+import { ArticlesIndexPage } from './pages/ArticlesIndexPage.jsx';
+import { ArticleDetailPage } from './pages/ArticleDetailPage.jsx';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -86,6 +88,8 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FaqPage />} />
+            <Route path="/articles" element={<ArticlesIndexPage />} />
+            <Route path="/articles/:slug" element={<ArticleDetailPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route
               path="*"
