@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, Clock, Mail, Phone } from 'lucide-react';
 import { usePlatformCatalog } from '../context/PlatformContext.tsx';
+import { submitContactGui } from '../lib/clientStore.ts';
 import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
 import { SEOHead } from '../components/seo/SEOHead.tsx';
 
@@ -25,45 +26,38 @@ export function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   const [sentRef, setSentRef] = useState<string | null>(null);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setError(null);
     setSubmitting(true);
 
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName,
-          email,
-          phone,
-          subject,
-          message,
-          websiteUrl,
-          formLoadedAt: formLoadedAtRef.current,
-          challengeAnswer: Number(challengeAnswer),
-          challengeExpected: challengeNums.expected,
-        }),
-      });
-      const body = await res.json();
-      if (!res.ok) {
-        setError(body.error || 'Please check your message fields and try again.');
-        return;
-      }
-      setSentRef(body.referenceCode);
-      setFullName('');
-      setEmail('');
-      setPhone('');
-      setSubject('');
-      setMessage('');
-      setChallengeAnswer('');
-    } catch {
-      setError('Unable to send message right now. Please try again.');
-    } finally {
+    const result = submitContactGui({
+      fullName,
+      email,
+      phone,
+      subject,
+      message,
+      websiteUrl,
+      formLoadedAt: formLoadedAtRef.current,
+      challengeAnswer: Number(challengeAnswer),
+      challengeExpected: challengeNums.expected,
+    });
+
+    if (!result.ok) {
+      setError(result.error);
       setSubmitting(false);
+      return;
     }
+
+    setSentRef(result.enquiry.referenceCode);
+    setFullName('');
+    setEmail('');
+    setPhone('');
+    setSubject('');
+    setMessage('');
+    setChallengeAnswer('');
+    setSubmitting(false);
   };
 
   const breadcrumbSchema = {

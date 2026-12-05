@@ -4,16 +4,31 @@ import {
   Globe,
   HelpCircle,
   LayoutDashboard,
-  LogOut,
   Mail,
   Plus,
   Search,
   Settings,
-  Shield,
   Trash2,
   Truck,
 } from 'lucide-react';
 import { usePlatformCatalog } from '../context/PlatformContext.tsx';
+import {
+  addFaqItem,
+  BOOKING_STATUS_OPTIONS,
+  deleteFaqItem,
+  getBookingsList,
+  getDestinationsCatalog,
+  getEnquiriesList,
+  getFaqsCatalog,
+  getOverviewStatsGui,
+  getServicesCatalog,
+  getSiteContentCatalog,
+  saveDestinationItem,
+  saveServiceItem,
+  updateBookingGui,
+  updateEnquiryStatusGui,
+  updateSiteContentItem,
+} from '../lib/clientStore.ts';
 import { SEOHead } from '../components/seo/SEOHead.tsx';
 import type {
   BookingRecord,
@@ -45,15 +60,6 @@ interface OverviewStats {
   recentBookings: BookingRecord[];
 }
 
-const BOOKING_STATUS_LIST: BookingStatus[] = [
-  'Pending',
-  'Under Review',
-  'Quotation Sent',
-  'Confirmed',
-  'Cancelled',
-  'Completed',
-];
-
 const STATUS_STYLE: Record<BookingStatus, string> = {
   Pending: 'bg-amber-50 text-amber-800 border-amber-200',
   'Under Review': 'bg-blue-50 text-blue-800 border-blue-200',
@@ -66,305 +72,119 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
 export function AdminPage() {
   const { refreshCatalog } = usePlatformCatalog();
 
-  // Auth token stored strictly in React memory (never localStorage/sessionStorage)
-  const [token, setToken] = useState<string | null>(null);
-  const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  const [bootstrapped, setBootstrapped] = useState<boolean | null>(null);
-
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authLoading, setAuthLoading] = useState(false);
-
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
-  const [overview, setOverview] = useState<OverviewStats | null>(null);
-  const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [overview, setOverview] = useState<OverviewStats>(() => getOverviewStatsGui());
+  const [bookings, setBookings] = useState<BookingRecord[]>(() => getBookingsList());
   const [bookingSearch, setBookingSearch] = useState('');
   const [bookingStatusFilter, setBookingStatusFilter] = useState<string>('All');
   const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
   const [modalStatus, setModalStatus] = useState<BookingStatus>('Pending');
   const [modalAdminNotes, setModalAdminNotes] = useState('');
 
-  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
-  const [destinations, setDestinations] = useState<DestinationPageData[]>([]);
-  const [services, setServices] = useState<ServicePageData[]>([]);
-  const [faqs, setFaqs] = useState<FaqRecord[]>([]);
-  const [siteContent, setSiteContent] = useState<SiteContentRecord[]>([]);
+  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>(() => getEnquiriesList());
+  const [destinations, setDestinations] = useState<DestinationPageData[]>(() =>
+    getDestinationsCatalog(true),
+  );
+  const [services, setServices] = useState<ServicePageData[]>(() => getServicesCatalog(true));
+  const [faqs, setFaqs] = useState<FaqRecord[]>(() => getFaqsCatalog());
+  const [siteContent, setSiteContent] = useState<SiteContentRecord[]>(() =>
+    getSiteContentCatalog(),
+  );
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
 
-  // FAQ form state
   const [newFaqCategory, setNewFaqCategory] = useState('Bus Hire');
   const [newFaqQuestion, setNewFaqQuestion] = useState('');
   const [newFaqAnswer, setNewFaqAnswer] = useState('');
 
-  useEffect(() => {
-    fetch('/api/admin/auth/status')
-      .then((res) => res.json())
-      .then((data) => setBootstrapped(Boolean(data.bootstrapped)))
-      .catch(() => setBootstrapped(true));
-  }, []);
-
-  const authFetch = useCallback(
-    async (url: string, init?: RequestInit) => {
-      const res = await fetch(url, {
-        ...init,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(init?.headers ?? {}),
-        },
-      });
-      if (res.status === 401) {
-        setToken(null);
-        setAdminEmail(null);
-      }
-      return res;
-    },
-    [token],
-  );
-
-  const loadDashboardData = useCallback(async () => {
-    if (!token) return;
-    try {
-      const [ovRes, bkRes, enqRes, dstRes, srvRes, catRes] = await Promise.all([
-        authFetch('/api/admin/overview'),
-        authFetch(
-          `/api/admin/bookings?status=${encodeURIComponent(bookingStatusFilter)}&search=${encodeURIComponent(bookingSearch)}`,
-        ),
-        authFetch('/api/admin/enquiries'),
-        authFetch('/api/admin/destinations'),
-        authFetch('/api/admin/services'),
-        fetch('/api/catalog'),
-      ]);
-
-      if (ovRes.ok) setOverview(await ovRes.json());
-      if (bkRes.ok) setBookings((await bkRes.json()).bookings);
-      if (enqRes.ok) setEnquiries((await enqRes.json()).enquiries);
-      if (dstRes.ok) setDestinations((await dstRes.json()).destinations);
-      if (srvRes.ok) setServices((await srvRes.json()).services);
-      if (catRes.ok) {
-        const catData = await catRes.json();
-        setFaqs(catData.faqs ?? []);
-        setSiteContent(catData.siteContent ?? []);
-      }
-    } catch {
-      setFeedbackBanner('Failed to refresh dashboard records.');
-    }
-  }, [token, authFetch, bookingStatusFilter, bookingSearch]);
+  const loadDashboardData = useCallback(() => {
+    setOverview(getOverviewStatsGui());
+    setBookings(
+      getBookingsList({ status: bookingStatusFilter, search: bookingSearch }),
+    );
+    setEnquiries(getEnquiriesList());
+    setDestinations(getDestinationsCatalog(true));
+    setServices(getServicesCatalog(true));
+    setFaqs(getFaqsCatalog());
+    setSiteContent(getSiteContentCatalog());
+  }, [bookingStatusFilter, bookingSearch]);
 
   useEffect(() => {
-    if (token) {
-      void loadDashboardData();
-    }
-  }, [token, loadDashboardData]);
+    loadDashboardData();
+  }, [loadDashboardData]);
 
-  const handleAuthSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setAuthLoading(true);
-    const endpoint = bootstrapped ? '/api/admin/auth/login' : '/api/admin/auth/bootstrap';
-
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
-      });
-      const body = await res.json();
-      if (!res.ok) {
-        setAuthError(body.error || 'Authentication failed.');
-        return;
-      }
-      setToken(body.token);
-      setAdminEmail(body.email);
-      setBootstrapped(true);
-      setLoginPassword('');
-    } catch {
-      setAuthError('Network error while signing in.');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSaveBookingUpdate = async (e: FormEvent) => {
+  const handleSaveBookingUpdate = (e: FormEvent) => {
     e.preventDefault();
     if (!selectedBooking) return;
-    const res = await authFetch(`/api/admin/bookings/${selectedBooking.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: modalStatus, adminNotes: modalAdminNotes }),
-    });
-    if (res.ok) {
-      setSelectedBooking(null);
-      setFeedbackBanner(`Updated ${selectedBooking.referenceCode} to ${modalStatus}.`);
-      await loadDashboardData();
-    }
+    updateBookingGui(selectedBooking.id, modalStatus, modalAdminNotes);
+    setSelectedBooking(null);
+    setFeedbackBanner(`Updated ${selectedBooking.referenceCode} to ${modalStatus}.`);
+    loadDashboardData();
   };
 
-  const handleEnquiryStatus = async (id: number, status: EnquiryStatus) => {
-    const res = await authFetch(`/api/admin/enquiries/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
-      setFeedbackBanner('Enquiry status updated.');
-      await loadDashboardData();
-    }
+  const handleEnquiryStatus = (id: number, status: EnquiryStatus) => {
+    updateEnquiryStatusGui(id, status);
+    setFeedbackBanner('Enquiry status updated.');
+    loadDashboardData();
   };
 
   const handleSaveDestination = async (dest: DestinationPageData) => {
-    const res = await authFetch(`/api/admin/destinations/${dest.slug}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        name: dest.name,
-        region: dest.region,
-        tagline: dest.tagline,
-        intro: dest.intro,
-        seoTitle: dest.seoTitle,
-        seoDescription: dest.seoDescription,
-        active: dest.active,
-      }),
+    saveDestinationItem(dest.slug, {
+      name: dest.name,
+      region: dest.region,
+      tagline: dest.tagline,
+      intro: dest.intro,
+      seoTitle: dest.seoTitle,
+      seoDescription: dest.seoDescription,
+      active: dest.active,
     });
-    if (res.ok) {
-      setFeedbackBanner(`Saved ${dest.name} landing page.`);
-      await Promise.all([loadDashboardData(), refreshCatalog()]);
-    }
+    setFeedbackBanner(`Saved ${dest.name} landing page.`);
+    loadDashboardData();
+    await refreshCatalog();
   };
 
   const handleSaveService = async (srv: ServicePageData) => {
-    const res = await authFetch(`/api/admin/services/${srv.slug}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        title: srv.title,
-        shortSummary: srv.shortSummary,
-        capacityRange: srv.capacityRange,
-        intro: srv.intro,
-        seoTitle: srv.seoTitle,
-        seoDescription: srv.seoDescription,
-        active: srv.active,
-      }),
+    saveServiceItem(srv.slug, {
+      title: srv.title,
+      shortSummary: srv.shortSummary,
+      capacityRange: srv.capacityRange,
+      intro: srv.intro,
+      seoTitle: srv.seoTitle,
+      seoDescription: srv.seoDescription,
+      active: srv.active,
     });
-    if (res.ok) {
-      setFeedbackBanner(`Saved ${srv.title} service page.`);
-      await Promise.all([loadDashboardData(), refreshCatalog()]);
-    }
+    setFeedbackBanner(`Saved ${srv.title} service page.`);
+    loadDashboardData();
+    await refreshCatalog();
   };
 
   const handleCreateFaq = async (e: FormEvent) => {
     e.preventDefault();
-    const res = await authFetch('/api/admin/faqs', {
-      method: 'POST',
-      body: JSON.stringify({
-        category: newFaqCategory,
-        question: newFaqQuestion,
-        answer: newFaqAnswer,
-        sortOrder: faqs.length + 1,
-      }),
+    if (!newFaqQuestion.trim() || !newFaqAnswer.trim()) return;
+    addFaqItem({
+      category: newFaqCategory,
+      question: newFaqQuestion,
+      answer: newFaqAnswer,
     });
-    if (res.ok) {
-      setNewFaqQuestion('');
-      setNewFaqAnswer('');
-      setFeedbackBanner('Added new FAQ entry.');
-      await Promise.all([loadDashboardData(), refreshCatalog()]);
-    }
+    setNewFaqQuestion('');
+    setNewFaqAnswer('');
+    setFeedbackBanner('Added new FAQ entry.');
+    loadDashboardData();
+    await refreshCatalog();
   };
 
   const handleDeleteFaq = async (id: number) => {
-    const res = await authFetch(`/api/admin/faqs/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setFeedbackBanner('Deleted FAQ entry.');
-      await Promise.all([loadDashboardData(), refreshCatalog()]);
-    }
+    deleteFaqItem(id);
+    setFeedbackBanner('Deleted FAQ entry.');
+    loadDashboardData();
+    await refreshCatalog();
   };
 
   const handleSaveContentBlock = async (key: string, value: string) => {
-    const res = await authFetch(`/api/admin/content/${key}`, {
-      method: 'PUT',
-      body: JSON.stringify({ value }),
-    });
-    if (res.ok) {
-      setFeedbackBanner(`Updated site content block "${key}".`);
-      await Promise.all([loadDashboardData(), refreshCatalog()]);
-    }
+    updateSiteContentItem(key, value);
+    setFeedbackBanner(`Updated site content block "${key}".`);
+    loadDashboardData();
+    await refreshCatalog();
   };
-
-  if (!token) {
-    return (
-      <div className="max-w-md mx-auto px-4 py-16">
-        <SEOHead
-          title="Operations Admin Portal | Albion Coachways"
-          description="Protected operations portal."
-          canonicalPath="/admin"
-          noIndex
-        />
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
-          <div className="flex items-center gap-2.5 text-blue-700 mb-3">
-            <Shield className="w-5 h-5" aria-hidden="true" />
-            <span className="text-xs font-semibold tracking-wide">Protected Admin Portal</span>
-          </div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
-            {bootstrapped === false
-              ? 'Initialise Administrator Account'
-              : 'Operator Sign-In'}
-          </h1>
-          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            {bootstrapped === false
-              ? 'No administrator account has been claimed yet. Set your initial operator email and password below to secure this dashboard.'
-              : 'Sign in with your administrator credentials (or configured ADMIN_PASSCODE) to manage bookings and website content.'}
-          </p>
-
-          {authError && (
-            <div role="alert" className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
-              {authError}
-            </div>
-          )}
-
-          <form onSubmit={handleAuthSubmit} className="mt-6 space-y-4">
-            <div>
-              <label htmlFor="admin-email" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Operator Email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="ops@albioncoachways.co.uk"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="admin-password" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Password (min. 8 characters)
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                minLength={8}
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={authLoading || bootstrapped === null}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:bg-blue-400 rounded-lg transition-colors"
-            >
-              {authLoading
-                ? 'Verifying...'
-                : bootstrapped === false
-                ? 'Create Admin Account & Sign In'
-                : 'Sign In to Dashboard'}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   const navItems: Array<{ id: AdminTab; label: string; icon: typeof LayoutDashboard }> = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -380,29 +200,21 @@ export function AdminPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <SEOHead
         title="Admin Dashboard | Albion Coachways"
-        description="Operations administration dashboard."
+        description="Operations administration dashboard GUI."
         canonicalPath="/admin"
         noIndex
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <p className="text-xs text-slate-500">Operations Console · Signed in as {adminEmail}</p>
+          <p className="text-xs text-slate-500">Operations Console · Browser GUI Preview Mode</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             Booking &amp; Content Management
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setToken(null);
-            setAdminEmail(null);
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition-colors w-fit"
-        >
-          <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-          Sign Out
-        </button>
+        <span className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-lg w-fit">
+          Changes save locally in this browser
+        </span>
       </div>
 
       {feedbackBanner && (
@@ -545,7 +357,7 @@ export function AdminPage() {
                   className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
                 >
                   <option value="All">All Statuses</option>
-                  {BOOKING_STATUS_LIST.map((st) => (
+                  {BOOKING_STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
                       {st}
                     </option>
@@ -847,7 +659,7 @@ export function AdminPage() {
                   onChange={(e) => setModalStatus(e.target.value as BookingStatus)}
                   className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
                 >
-                  {BOOKING_STATUS_LIST.map((st) => (
+                  {BOOKING_STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
                       {st}
                     </option>

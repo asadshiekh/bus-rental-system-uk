@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Info, Search, ShieldCheck } from 'lucide-react';
 import { FLEET_CATEGORIES } from '../data/seedContent.ts';
+import { lookupBookingGui, submitBookingGui } from '../lib/clientStore.ts';
 import { LocationAutocompleteInput } from '../components/maps/LocationAutocompleteInput.tsx';
 import { RoutePreviewMap, type RouteMetrics } from '../components/maps/RoutePreviewMap.tsx';
 import { Breadcrumbs } from '../components/common/Breadcrumbs.tsx';
@@ -33,11 +34,6 @@ interface BookingSuccessResponse {
   passengerCount: number;
   vehicleType: string;
   journeyType: JourneyType;
-  notifications: {
-    customerEmailSent: boolean;
-    adminEmailSent: boolean;
-    providerConfigured: boolean;
-  };
 }
 
 const COUNTRY_CODES = [
@@ -108,7 +104,6 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [successResult, setSuccessResult] = useState<BookingSuccessResponse | null>(null);
 
-  // Quote status lookup state (uses POST so PII is never placed in URLs)
   const [lookupRef, setLookupRef] = useState('');
   const [lookupEmail, setLookupEmail] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
@@ -141,7 +136,7 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
     }
   }, [journeyType]);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setSubmitError(null);
@@ -157,76 +152,78 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
     }
 
     setSubmitting(true);
-    try {
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName,
-          email,
-          phoneCountryCode,
-          phoneNumber,
-          pickupLocation,
-          destination,
-          pickupDate,
-          pickupTime,
-          returnDate: journeyType === 'one-way' ? '' : returnDate,
-          returnTime: journeyType === 'one-way' ? '' : returnTime,
-          passengerCount: Number(passengerCount),
-          vehicleType,
-          journeyType,
-          additionalStops,
-          luggageRequirements,
-          specialRequirements,
-          additionalNotes,
-          estimatedDistanceKm: routeMetrics?.distanceKm ?? null,
-          estimatedDurationMin: routeMetrics?.durationMin ?? null,
-          websiteUrl,
-          formLoadedAt: formLoadedAtRef.current,
-          challengeAnswer: Number(challengeAnswer),
-          challengeExpected: challengeNums.expected,
-        }),
-      });
+    const result = submitBookingGui({
+      fullName,
+      email,
+      phoneCountryCode,
+      phoneNumber,
+      pickupLocation,
+      destination,
+      pickupDate,
+      pickupTime,
+      returnDate: journeyType === 'one-way' ? '' : returnDate,
+      returnTime: journeyType === 'one-way' ? '' : returnTime,
+      passengerCount: Number(passengerCount),
+      vehicleType,
+      journeyType,
+      additionalStops,
+      luggageRequirements,
+      specialRequirements,
+      additionalNotes,
+      estimatedDistanceKm: routeMetrics?.distanceKm ?? null,
+      estimatedDurationMin: routeMetrics?.durationMin ?? null,
+      websiteUrl,
+      formLoadedAt: formLoadedAtRef.current,
+      challengeAnswer: Number(challengeAnswer),
+      challengeExpected: challengeNums.expected,
+    });
 
-      const body = await res.json();
-      if (!res.ok) {
-        setSubmitError(body.error || 'Please review the highlighted fields and try again.');
-        if (body.fieldErrors) setFieldErrors(body.fieldErrors);
-        return;
-      }
-
-      setSuccessResult(body as BookingSuccessResponse);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setSubmitError('Network error while submitting your quotation request. Please retry.');
-    } finally {
+    if (!result.ok) {
+      setSubmitError(result.error);
+      if (result.fieldErrors) setFieldErrors(result.fieldErrors);
       setSubmitting(false);
+      return;
     }
+
+    setSuccessResult({
+      referenceCode: result.booking.referenceCode,
+      status: result.booking.status,
+      pickupLocation: result.booking.pickupLocation,
+      destination: result.booking.destination,
+      pickupDate: result.booking.pickupDate,
+      pickupTime: result.booking.pickupTime,
+      passengerCount: result.booking.passengerCount,
+      vehicleType: result.booking.vehicleType,
+      journeyType: result.booking.journeyType,
+    });
+    setSubmitting(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLookup = async (e: FormEvent) => {
+  const handleLookup = (e: FormEvent) => {
     e.preventDefault();
     setLookupError(null);
     setLookupResult(null);
     setLookupLoading(true);
 
-    try {
-      const res = await fetch('/api/bookings/lookup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ referenceCode: lookupRef, email: lookupEmail }),
-      });
-      const body = await res.json();
-      if (!res.ok) {
-        setLookupError(body.error || 'No matching quotation request found.');
-        return;
-      }
-      setLookupResult(body);
-    } catch {
-      setLookupError('Unable to check quotation status right now.');
-    } finally {
+    const record = lookupBookingGui(lookupRef, lookupEmail);
+    if (!record) {
+      setLookupError('No matching quotation request found in this browser session.');
       setLookupLoading(false);
+      return;
     }
+    setLookupResult({
+      referenceCode: record.referenceCode,
+      status: record.status,
+      pickupLocation: record.pickupLocation,
+      destination: record.destination,
+      pickupDate: record.pickupDate,
+      pickupTime: record.pickupTime,
+      vehicleType: record.vehicleType,
+      passengerCount: record.passengerCount,
+      createdAt: record.createdAt,
+    });
+    setLookupLoading(false);
   };
 
   const breadcrumbSchema = {
@@ -261,7 +258,7 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
                 Reference: <span className="font-mono">{successResult.referenceCode}</span>
               </h1>
               <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                Your request is currently marked <strong className="text-slate-900">{successResult.status}</strong>. Because coach availability and routing depend on UK driver hours, terminal access, and local depot schedules, our operations team reviews every itinerary individually before sending a formal written quotation.
+                Your request is currently marked <strong className="text-slate-900">{successResult.status}</strong>. Because coach availability and routing depend on UK driver hours, terminal access, and local depot schedules, every itinerary is reviewed individually before a formal written quotation is issued.
               </p>
             </div>
           </div>
@@ -290,11 +287,7 @@ export function BookingPage({ mapsEnabled }: { mapsEnabled: boolean }) {
           </dl>
 
           <div className="mt-6 p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed">
-            {successResult.notifications.providerConfigured
-              ? successResult.notifications.customerEmailSent
-                ? 'A confirmation copy of your quotation request has been emailed to your inbox.'
-                : 'Your request was saved in our dispatch system; email delivery encountered a temporary delay.'
-              : 'Your request is saved in our dispatch system. Live email dispatch requires RESEND_API_KEY configuration in server environment variables.'}
+            This demonstration request has been saved locally in your browser. You can inspect or update its status in the <Link to="/admin" className="underline font-semibold">Operations Dashboard</Link> or look it up below using your reference and email.
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
